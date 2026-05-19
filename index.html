@@ -24,15 +24,17 @@
   .balloon { position:absolute; z-index:30; pointer-events:none; opacity:0; transition:opacity 0.22s ease,transform 0.22s ease; }
   .balloon img { width:100%; display:block; }
   #connections { position:absolute; inset:0; pointer-events:none; z-index:1; }
-  #detail { position:fixed; right:0; top:0; height:100vh; width:250px; background:rgba(8,8,8,0.97); border-left:1px solid rgba(240,234,216,0.07); padding:44px 26px; transform:translateX(100%); transition:transform 0.4s cubic-bezier(0.16,1,0.3,1); z-index:200; overflow-y:auto; }
-  #detail.open { transform:translateX(0); }
-  #detail-close { position:absolute; top:14px; right:16px; background:none; border:none; color:rgba(240,234,216,0.3); font-size:16px; cursor:pointer; font-family:'Space Mono',monospace; padding:8px; }
+  #modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:200; opacity:0; pointer-events:none; transition:opacity 0.25s; }
+  #modal-overlay.open { opacity:1; pointer-events:auto; }
+  #detail { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.96); max-width:90vw; max-height:90vh; background:rgba(8,8,8,0.97); border:1px solid rgba(240,234,216,0.08); padding:44px 32px 32px; z-index:201; overflow-y:auto; opacity:0; pointer-events:none; transition:opacity 0.25s,transform 0.25s cubic-bezier(0.16,1,0.3,1); display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
+  #detail.open { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
+  #detail-close { position:absolute; top:12px; right:16px; background:none; border:none; color:rgba(240,234,216,0.3); font-size:18px; cursor:pointer; font-family:'Space Mono',monospace; padding:8px; line-height:1; }
   #detail-close:hover { color:var(--paper); }
-  #detail-num { font-family:'Space Mono',monospace; font-size:9px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; margin-bottom:10px; }
-  #detail-title { font-size:15px; font-weight:600; letter-spacing:0.08em; margin-bottom:20px; line-height:1.7; }
-  #detail-img { width:100%; margin-bottom:20px; border:1px solid rgba(240,234,216,0.07); display:none; }
-  .d-section { margin-bottom:16px; }
-  .d-label { font-family:'Space Mono',monospace; font-size:8px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; margin-bottom:7px; }
+  #detail-num { font-family:'Space Mono',monospace; font-size:9px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; }
+  #detail-title { font-size:15px; font-weight:600; letter-spacing:0.08em; line-height:1.7; }
+  #detail-img { max-width:min(75vw,700px); max-height:58vh; width:auto; height:auto; object-fit:contain; display:none; border:1px solid rgba(240,234,216,0.07); align-self:center; }
+  .d-section { width:100%; }
+  .d-label { font-family:'Space Mono',monospace; font-size:8px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; margin-bottom:6px; }
   .dtag { display:inline-block; border:1px solid rgba(240,234,216,0.13); padding:2px 7px; font-size:10px; margin:2px 2px 2px 0; color:rgba(240,234,216,0.55); }
   .dtag.primary { border-color:rgba(240,234,216,0.35); color:var(--paper); }
   .dtag.link { cursor:pointer; }
@@ -119,6 +121,7 @@
     <div class="area-label" style="left:760px;top:22px;">— 都市 —</div>
   </div>
 </div>
+<div id="modal-overlay"></div>
 <div id="detail">
   <button id="detail-close">×</button>
   <div id="detail-num"></div>
@@ -219,9 +222,15 @@ window.openDetail = function openDetail(k) {
     return '<span class="dtag link" onclick="openDetail(komas.find(x=>x.id===\''+id+'\'))">#'+id+' '+(r?r.title:'')+'</span>';
   }).join('');
   detail.classList.add('open');
+  document.getElementById('modal-overlay').classList.add('open');
 }
-document.getElementById('map-wrap').addEventListener('click',()=>detail.classList.remove('open'));
-document.getElementById('detail-close').addEventListener('click',()=>detail.classList.remove('open'));
+function closeDetail() {
+  detail.classList.remove('open');
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+document.getElementById('modal-overlay').addEventListener('click', closeDetail);
+document.getElementById('detail-close').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
   })
 </script>
 </body>
