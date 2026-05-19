@@ -8,8 +8,9 @@
   @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Space+Mono&display=swap');
   * { margin:0; padding:0; box-sizing:border-box; }
   :root { --bg:#0a0a0a; --paper:#f0ead8; }
-  body { background:var(--bg); color:var(--paper); font-family:'Shippori Mincho',serif; cursor:crosshair; -webkit-tap-highlight-color:transparent; }
-  #map-wrap { width:100vw; height:100vh; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(240,234,216,0.1) transparent; }
+  html { overscroll-behavior: none; }
+  body { background:var(--bg); color:var(--paper); font-family:'Shippori Mincho',serif; cursor:crosshair; -webkit-tap-highlight-color:transparent; overscroll-behavior: none; }
+  #map-wrap { width:100vw; height:100vh; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(240,234,216,0.1) transparent; overscroll-behavior: none; }
   #map { position:relative; width:1220px; height:820px; padding:40px; }
   #map::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(240,234,216,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(240,234,216,0.02) 1px,transparent 1px); background-size:80px 80px; pointer-events:none; }
   #site-title { position:fixed; top:28px; left:32px; z-index:100; writing-mode:vertical-rl; letter-spacing:0.25em; font-size:12px; color:rgba(240,234,216,0.3); font-weight:600; pointer-events:none; }
