@@ -72,16 +72,16 @@ svg#connections {
   position:absolute; z-index:30; pointer-events:none;
   opacity:0; transform:scale(0.78); transform-origin:top left;
   transition:opacity .2s, transform .2s;
-  width:45px;
+  width:28px;
 }
 .mode-close .koma-wrap:hover .balloon { opacity:1; transform:scale(1); }
 .balloon img { width:100%; display:block; }
 .balloon-text {
-  position:absolute; top:8px; left:0;
+  position:absolute; top:5px; left:0;
   width:100%; height:100%;
   display:flex; align-items:center; justify-content:center;
   writing-mode:vertical-rl;
-  font-size:7px; letter-spacing:0.1em;
+  font-size:6px; letter-spacing:0.08em;
   color:#1a1a1a; font-family:'Shippori Mincho',serif; line-height:1;
 }
 
@@ -342,8 +342,21 @@ viewport.addEventListener('touchmove', e => {
 
 viewport.addEventListener('touchend', e => {
   if(e.touches.length===0){
+    const t=e.changedTouches[0];
     if(mode==='overview' && touchMoved<8){
-      const t=e.changedTouches[0]; snapToClose(t.clientX,t.clientY);
+      snapToClose(t.clientX, t.clientY);
+    } else if(mode==='close' && touchMoved<8){
+      // click イベントは preventDefault により合成されないため、手動でタップ判定
+      const el=document.elementFromPoint(t.clientX, t.clientY);
+      const wrap=el&&el.closest('.koma-wrap');
+      if(wrap){
+        const numEl=wrap.querySelector('.koma-num');
+        if(numEl){
+          const id=numEl.textContent.replace('#','');
+          const k=komas.find(x=>x.id===id);
+          if(k) openDetail(k);
+        }
+      }
     }
     touchPan0=null;
   }
