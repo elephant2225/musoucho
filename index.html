@@ -5,122 +5,151 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>夢想帖</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Space+Mono&display=swap');
-  * { margin:0; padding:0; box-sizing:border-box; }
-  :root { --bg:#0a0a0a; --paper:#f0ead8; }
-  html { overscroll-behavior: none; }
-  body { background:var(--bg); color:var(--paper); font-family:'Shippori Mincho',serif; cursor:crosshair; -webkit-tap-highlight-color:transparent; overscroll-behavior: none; }
-  #map-wrap { width:100vw; height:100vh; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(240,234,216,0.1) transparent; overscroll-behavior: none; }
-  #map { position:relative; width:1220px; height:820px; padding:40px; }
-  #map::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(240,234,216,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(240,234,216,0.02) 1px,transparent 1px); background-size:80px 80px; pointer-events:none; }
-  #site-title { position:fixed; top:28px; left:32px; z-index:100; writing-mode:vertical-rl; letter-spacing:0.25em; font-size:12px; color:rgba(240,234,216,0.3); font-weight:600; pointer-events:none; }
-  .area-label { position:absolute; font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.2em; color:rgba(240,234,216,0.1); pointer-events:none; text-transform:uppercase; }
-  .koma-wrap { position:absolute; cursor:pointer; z-index:10; }
-  .koma { overflow:hidden; background:transparent; position:relative; }
-  .koma img { width:100%; height:100%; object-fit:contain; display:block; }
-  .koma-num { position:absolute; bottom:5px; left:7px; font-family:'Space Mono',monospace; font-size:8px; color:rgba(240,234,216,0.3); pointer-events:none; }
-  .koma-tag { display:inline-block; margin-top:6px; font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.08em; color:rgba(240,234,216,0.25); border:1px solid rgba(240,234,216,0.1); padding:2px 6px; white-space:nowrap; transition:color 0.25s,border-color 0.25s; }
-  .koma-wrap:hover .koma-tag { color:rgba(240,234,216,0.6); border-color:rgba(240,234,216,0.28); }
-  .balloon { position:absolute; z-index:30; pointer-events:none; opacity:0; transition:opacity 0.22s ease,transform 0.22s ease; }
-  .balloon img { width:100%; display:block; }
-  #connections { position:absolute; inset:0; pointer-events:none; z-index:1; }
-  #modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:200; opacity:0; pointer-events:none; transition:opacity 0.25s; }
-  #modal-overlay.open { opacity:1; pointer-events:auto; }
-  #detail { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.96); max-width:90vw; max-height:90vh; background:rgba(8,8,8,0.97); border:1px solid rgba(240,234,216,0.08); padding:44px 32px 32px; z-index:201; overflow-y:auto; opacity:0; pointer-events:none; transition:opacity 0.25s,transform 0.25s cubic-bezier(0.16,1,0.3,1); display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
-  #detail.open { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
-  #detail-close { position:absolute; top:12px; right:16px; background:none; border:none; color:rgba(240,234,216,0.3); font-size:18px; cursor:pointer; font-family:'Space Mono',monospace; padding:8px; line-height:1; }
-  #detail-close:hover { color:var(--paper); }
-  #detail-num { font-family:'Space Mono',monospace; font-size:9px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; }
-  #detail-title { font-size:15px; font-weight:600; letter-spacing:0.08em; line-height:1.7; }
-  #detail-img { max-width:min(75vw,700px); max-height:58vh; width:auto; height:auto; object-fit:contain; display:none; border:1px solid rgba(240,234,216,0.07); align-self:center; }
-  .d-section { width:100%; }
-  .d-label { font-family:'Space Mono',monospace; font-size:8px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; margin-bottom:6px; }
-  .dtag { display:inline-block; border:1px solid rgba(240,234,216,0.13); padding:2px 7px; font-size:10px; margin:2px 2px 2px 0; color:rgba(240,234,216,0.55); }
-  .dtag.primary { border-color:rgba(240,234,216,0.35); color:var(--paper); }
-  .dtag.link { cursor:pointer; }
-  .dtag.link:hover { background:rgba(240,234,216,0.07); color:var(--paper); }
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Space+Mono&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+:root { --bg:#0a0a0a; --paper:#f0ead8; }
+html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--paper); font-family:'Shippori Mincho',serif; }
+
+/* ── Viewport ── */
+#viewport {
+  position:fixed; inset:0;
+  overflow:hidden;
+  user-select:none; -webkit-user-select:none;
+  touch-action:none;
+}
+#viewport.mode-overview { cursor:zoom-in; }
+#viewport.mode-close    { cursor:grab; }
+#viewport.mode-close.dragging { cursor:grabbing; }
+
+/* ── Map stage (transform target) ── */
+#map-stage {
+  position:absolute;
+  width:3000px; height:2000px;
+  transform-origin:0 0;
+  will-change:transform;
+}
+
+/* ── SVG outline ── */
+#map-svg {
+  position:absolute;
+  left:200px; top:11px;
+  width:2600px; height:1977px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── Connection lines ── */
+svg#connections {
+  position:absolute; left:0; top:0;
+  width:3000px; height:2000px;
+  pointer-events:none; z-index:1;
+}
+
+/* ── Koma layer ── */
+#koma-layer { position:absolute; inset:0; z-index:10; }
+
+.koma-wrap { position:absolute; cursor:pointer; z-index:10; }
+.mode-overview .koma-wrap { pointer-events:none; }
+
+.koma { overflow:hidden; background:transparent; position:relative; }
+.koma img { width:100%; height:100%; object-fit:contain; display:block; }
+.koma-num {
+  position:absolute; bottom:3px; left:4px;
+  font-family:'Space Mono',monospace; font-size:6px;
+  color:rgba(240,234,216,0.28); pointer-events:none;
+}
+.koma-tag {
+  display:inline-block; margin-top:3px;
+  font-family:'Space Mono',monospace; font-size:6px;
+  letter-spacing:0.07em; color:rgba(240,234,216,0.2);
+  border:1px solid rgba(240,234,216,0.07); padding:1px 4px;
+  white-space:nowrap; transition:color .2s, border-color .2s;
+}
+.mode-overview .koma-tag { display:none; }
+.mode-close .koma-wrap:hover .koma-tag { color:rgba(240,234,216,0.55); border-color:rgba(240,234,216,0.22); }
+
+/* ── Balloon ── */
+.balloon {
+  position:absolute; z-index:30; pointer-events:none;
+  opacity:0; transform:scale(0.78); transform-origin:top left;
+  transition:opacity .2s, transform .2s;
+  width:45px;
+}
+.mode-close .koma-wrap:hover .balloon { opacity:1; transform:scale(1); }
+.balloon img { width:100%; display:block; }
+.balloon-text {
+  position:absolute; top:8px; left:0;
+  width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  writing-mode:vertical-rl;
+  font-size:7px; letter-spacing:0.1em;
+  color:#1a1a1a; font-family:'Shippori Mincho',serif; line-height:1;
+}
+
+/* ── Fixed UI ── */
+#site-title {
+  position:fixed; top:28px; left:32px; z-index:200;
+  writing-mode:vertical-rl; letter-spacing:0.25em;
+  font-size:12px; color:rgba(240,234,216,0.28); font-weight:600;
+  pointer-events:none;
+}
+#hint {
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+  font-family:'Space Mono',monospace; font-size:8px;
+  letter-spacing:0.14em; color:rgba(240,234,216,0.18);
+  pointer-events:none; z-index:200; white-space:nowrap;
+  transition:opacity .5s;
+}
+
+/* ── Detail modal ── */
+#modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:300;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+}
+#modal-overlay.open { opacity:1; pointer-events:auto; }
+#detail {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%) scale(0.96);
+  max-width:90vw; max-height:90vh;
+  background:rgba(8,8,8,0.97);
+  border:1px solid rgba(240,234,216,0.08);
+  padding:44px 32px 32px; z-index:301;
+  overflow-y:auto; opacity:0; pointer-events:none;
+  transition:opacity .25s, transform .25s cubic-bezier(0.16,1,0.3,1);
+  display:flex; flex-direction:column; align-items:flex-start; gap:16px;
+}
+#detail.open { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
+#detail-close {
+  position:absolute; top:12px; right:16px;
+  background:none; border:none; color:rgba(240,234,216,0.3);
+  font-size:18px; cursor:pointer; font-family:'Space Mono',monospace;
+  padding:8px; line-height:1;
+}
+#detail-close:hover { color:var(--paper); }
+#detail-num  { font-family:'Space Mono',monospace; font-size:9px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; }
+#detail-title { font-size:15px; font-weight:600; letter-spacing:0.08em; line-height:1.7; }
+#detail-img  { max-width:min(75vw,700px); max-height:58vh; width:auto; height:auto; object-fit:contain; display:none; border:1px solid rgba(240,234,216,0.07); align-self:center; }
+.d-section   { width:100%; }
+.d-label     { font-family:'Space Mono',monospace; font-size:8px; color:rgba(240,234,216,0.22); letter-spacing:0.2em; margin-bottom:6px; }
+.dtag        { display:inline-block; border:1px solid rgba(240,234,216,0.13); padding:2px 7px; font-size:10px; margin:2px 2px 2px 0; color:rgba(240,234,216,0.55); }
+.dtag.primary { border-color:rgba(240,234,216,0.35); color:var(--paper); }
+.dtag.link   { cursor:pointer; }
+.dtag.link:hover { background:rgba(240,234,216,0.07); color:var(--paper); }
 </style>
 </head>
 <body>
-<div id="site-title">夢想帖</div>
-<div id="map-wrap">
-  <div id="map">
-    
-    <!-- 地形レイヤー：大陸 -->
-    <svg id="terrain" style="position:absolute;inset:0;width:1220px;height:820px;pointer-events:none;z-index:2;">
-      <defs>
-        <filter id="ink-paper" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.04 0.045" numOctaves="3" seed="9" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
 
-        <!-- 地名用の曲線パス（不可視） -->
-        <!-- 北の荒野エリア（上部・左寄りで弧を描く） -->
-        <path id="path-name-wasteland" d="M 60,140 Q 200,80 360,130 Q 420,160 480,140" fill="none"/>
-
-        <!-- 都市エリア（右側を囲む弧） -->
-        <path id="path-name-city" d="M 820,140 Q 950,110 1100,160 Q 1130,200 1140,260" fill="none"/>
-
-        <!-- 海域（下部、揺らぐ波線に沿う） -->
-        <path id="path-name-sea" d="M 380,720 Q 500,760 660,740 Q 780,720 880,730" fill="none"/>
-
-        <!-- 南の岬（下部左） -->
-        <path id="path-name-cape" d="M 130,690 Q 220,720 320,700" fill="none"/>
-      </defs>
-
-      <!-- 大陸の輪郭（ギザギザ・一重線） -->
-      <path filter="url(#ink-paper)"
-        d="M 170,58
-           Q 200,38 235,52 T 295,48 T 360,58 T 430,46 T 510,62
-           T 590,52 T 670,48 T 745,58 T 820,50 T 900,62 T 985,52
-           Q 1050,55 1100,80 Q 1145,108 1155,148
-           Q 1148,180 1170,215 Q 1162,250 1180,290
-           Q 1170,328 1188,368 Q 1178,408 1190,448
-           Q 1175,485 1182,520 Q 1162,552 1170,585
-           Q 1148,615 1118,640 Q 1080,662 1040,652
-           Q 1000,670 955,665 Q 910,678 868,668
-           Q 825,682 780,672 Q 735,688 690,675
-           Q 645,692 598,682 Q 550,698 502,685
-           Q 455,702 408,690 Q 360,705 312,692
-           Q 265,702 218,688 Q 170,678 130,658
-           Q 92,635 70,605 Q 48,572 42,538
-           Q 38,500 50,468 Q 38,432 48,398
-           Q 35,362 48,328 Q 32,292 46,258
-           Q 32,222 48,188 Q 38,152 55,118
-           Q 72,88 102,72 Q 135,60 170,58 Z"
-        fill="rgba(240,234,216,0.025)"
-        stroke="rgba(200,180,140,0.32)"
-        stroke-width="1.2"
-        stroke-linejoin="round"
-      />
-
-      <!-- 地名 -->
-      <text font-family="Shippori Mincho, serif" font-size="11"
-            letter-spacing="6" fill="rgba(200,180,140,0.5)" font-style="italic">
-        <textPath href="#path-name-wasteland" startOffset="0">— 灰の荒野 —</textPath>
-      </text>
-
-      <text font-family="Shippori Mincho, serif" font-size="11"
-            letter-spacing="5" fill="rgba(200,180,140,0.5)" font-style="italic">
-        <textPath href="#path-name-city" startOffset="0">— 鋼の都市群 —</textPath>
-      </text>
-
-      <text font-family="Shippori Mincho, serif" font-size="10"
-            letter-spacing="8" fill="rgba(200,180,140,0.4)" font-style="italic">
-        <textPath href="#path-name-sea" startOffset="0">M E D I T E R R A N E A N    S E A</textPath>
-      </text>
-
-      <text font-family="Shippori Mincho, serif" font-size="9"
-            letter-spacing="4" fill="rgba(200,180,140,0.4)" font-style="italic">
-        <textPath href="#path-name-cape" startOffset="0">骸 の 岬</textPath>
-      </text>
-    </svg>
-
+<div id="viewport" class="mode-overview">
+  <div id="map-stage">
+    <img id="map-svg" src="map_outline.svg" alt="">
     <svg id="connections"></svg>
-    <div class="area-label" style="left:50px;top:22px;">— 荒野 —</div>
-    <div class="area-label" style="left:760px;top:22px;">— 都市 —</div>
+    <div id="koma-layer"></div>
   </div>
 </div>
+
+<div id="site-title">夢想帖</div>
+<div id="hint">スクロールまたはピンチで拡大</div>
+
 <div id="modal-overlay"></div>
 <div id="detail">
   <button id="detail-close">×</button>
@@ -132,106 +161,282 @@
   <div class="d-section"><div class="d-label">シーン</div><div id="d-scene"></div></div>
   <div class="d-section"><div class="d-label">関連</div><div id="d-related"></div></div>
 </div>
+
 <script>
+const MAP_W = 3000, MAP_H = 2000;
+const CLOSE_SCALE = 1.8;
+let OVERVIEW_SCALE, SNAP_UP, SNAP_DOWN;
 
-function imgPath(id) {
-  const exts = {"001":"png","002":"jpg","003":"png","004":"png","005":"png","006":"png","007":"png","008":"png","009":"jpg"};
-  return 'images/' + id + '.' + (exts[id] || 'png');
+let scale, tx, ty, mode = 'overview';
+let dragging = false, dragMoved = 0;
+let dragX0, dragY0, dragTx0, dragTy0;
+let animReq = null;
+let komas = [];
+
+const viewport  = document.getElementById('viewport');
+const mapStage  = document.getElementById('map-stage');
+const komaLayer = document.getElementById('koma-layer');
+const connSvg   = document.getElementById('connections');
+const hint      = document.getElementById('hint');
+
+// ── Transform ──────────────────────────────────────────────────────────────────
+function applyTransform() {
+  mapStage.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
 }
-var komas = []; // グローバル — onclick文字列から参照するため
 
-fetch('komas.json')
-  .then(r => r.json())
-  .then(data => {
-    komas = data.komas;
-    const {balloonOffsets, balloonTexts, connections} = data;
+function zoomAt(cx, cy, s) {
+  const mx = (cx - tx) / scale;
+  const my = (cy - ty) / scale;
+  tx = cx - mx * s;
+  ty = cy - my * s;
+  scale = s;
+}
 
+function clamp() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  tx = Math.min(0, Math.max(vw - MAP_W * scale, tx));
+  ty = Math.min(0, Math.max(vh - MAP_H * scale, ty));
+}
 
-
-
-const mapEl = document.getElementById('map');
-const svgEl = document.getElementById('connections');
-const detail = document.getElementById('detail');
-const komaEls = {};
-
-komas.forEach(k => {
-  const wrap = document.createElement('div');
-  wrap.className = 'koma-wrap';
-  wrap.style.left = k.x + 'px';
-  wrap.style.top = k.y + 'px';
-
-  const balloon = document.createElement('div');
-  balloon.className = 'balloon';
-  balloon.style.left = (balloonOffsets[k.id]||[10,10])[0] + 'px';
-  balloon.style.top = (balloonOffsets[k.id]||[10,10])[1] + 'px';
-  balloon.style.width = '45px';
-  balloon.style.transform = 'scale(0.75)';
-  balloon.style.transformOrigin = 'top left';
-  const bi = document.createElement('img'); bi.src = 'images/balloon.png'; balloon.appendChild(bi);
-  const bt = document.createElement('div');
-  bt.style.cssText = 'position:absolute;top:8px;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:7px;letter-spacing:0.1em;color:#1a1a1a;font-family:Shippori Mincho,serif;line-height:1;';
-  bt.textContent = balloonTexts[k.id] || '';
-  balloon.appendChild(bt);
-  wrap.appendChild(balloon);
-
-  wrap.style.width = k.w + 'px';
-
-  const koma = document.createElement('div');
-  koma.className = 'koma';
-  koma.id = 'koma-' + k.id;
-  koma.style.width = k.w + 'px';
-  // heightは画像比率にあわせて自動
-  if (true) {  // 常に画像あり
-    const img = document.createElement('img'); img.src = imgPath(k.id); img.alt = k.title; koma.appendChild(img);
+// ── Animation ──────────────────────────────────────────────────────────────────
+function animTo(ttx, tty, ts, done) {
+  const s0=scale, x0=tx, y0=ty, t0=performance.now(), dur=400;
+  if(animReq) cancelAnimationFrame(animReq);
+  function step(now) {
+    const p = Math.min((now-t0)/dur, 1);
+    const e = p<.5 ? 4*p*p*p : (p-1)*(2*p-2)*(2*p-2)+1;
+    scale=s0+(ts-s0)*e; tx=x0+(ttx-x0)*e; ty=y0+(tty-y0)*e;
+    applyTransform();
+    if(p<1) { animReq=requestAnimationFrame(step); }
+    else { scale=ts; tx=ttx; ty=tty; applyTransform(); done&&done(); }
   }
-  const num = document.createElement('div'); num.className = 'koma-num'; num.textContent = '#' + k.id; koma.appendChild(num);
-  const tag = document.createElement('div'); tag.className = 'koma-tag'; tag.textContent = k.type;
-  wrap.appendChild(koma); wrap.appendChild(tag);
+  animReq = requestAnimationFrame(step);
+}
 
-  wrap.addEventListener('click', e => { e.stopPropagation(); openDetail(k); });
-  wrap.addEventListener('mouseenter', () => {
-    balloon.style.opacity = '1'; balloon.style.transform = 'scale(1)';
-  });
-  wrap.addEventListener('mouseleave', () => {
-    balloon.style.opacity = '0'; balloon.style.transform = 'scale(0.75)';
-  });
-  mapEl.appendChild(wrap);
-  komaEls[k.id] = wrap;
+// ── Scale constants ────────────────────────────────────────────────────────────
+function calcScales() {
+  OVERVIEW_SCALE = Math.min(window.innerWidth/MAP_W, window.innerHeight/MAP_H) * 0.95;
+  SNAP_UP   = OVERVIEW_SCALE * 2.5;
+  SNAP_DOWN = OVERVIEW_SCALE * 1.8;
+}
+
+// ── Mode transitions ───────────────────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  viewport.className = 'mode-' + m;
+  mapStage.className  = 'mode-' + m;
+  hint.textContent = m === 'overview'
+    ? 'スクロールまたはピンチで拡大'
+    : 'ドラッグで移動 ／ ピンチまたはスクロールで縮小';
+}
+
+function snapToClose(cx, cy) {
+  const mx = (cx - tx) / scale, my = (cy - ty) / scale;
+  let ttx = cx - mx * CLOSE_SCALE, tty = cy - my * CLOSE_SCALE;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  ttx = Math.min(0, Math.max(vw - MAP_W * CLOSE_SCALE, ttx));
+  tty = Math.min(0, Math.max(vh - MAP_H * CLOSE_SCALE, tty));
+  setMode('close');
+  animTo(ttx, tty, CLOSE_SCALE);
+}
+
+function snapToOverview() {
+  calcScales();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const ttx = (vw - MAP_W * OVERVIEW_SCALE) / 2;
+  const tty = (vh - MAP_H * OVERVIEW_SCALE) / 2;
+  setMode('overview');
+  animTo(ttx, tty, OVERVIEW_SCALE);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+function init() {
+  calcScales();
+  scale = OVERVIEW_SCALE;
+  tx = (window.innerWidth  - MAP_W * OVERVIEW_SCALE) / 2;
+  ty = (window.innerHeight - MAP_H * OVERVIEW_SCALE) / 2;
+  applyTransform();
+  setMode('overview');
+}
+
+// ── Wheel ──────────────────────────────────────────────────────────────────────
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  if(animReq) return;
+  const factor = e.deltaY < 0 ? 1.1 : 0.91;
+  const ns = Math.max(OVERVIEW_SCALE * 0.9, Math.min(4.0, scale * factor));
+  zoomAt(e.clientX, e.clientY, ns);
+
+  if(mode === 'overview' && scale >= SNAP_UP) {
+    zoomAt(e.clientX, e.clientY, SNAP_UP);
+    snapToClose(e.clientX, e.clientY); return;
+  }
+  if(mode === 'close' && scale <= SNAP_DOWN) {
+    snapToOverview(); return;
+  }
+  if(mode === 'close') clamp();
+  applyTransform();
+}, {passive:false});
+
+// ── Mouse drag ─────────────────────────────────────────────────────────────────
+viewport.addEventListener('mousedown', e => {
+  if(mode !== 'close') return;
+  dragging = true; dragMoved = 0;
+  dragX0=e.clientX; dragY0=e.clientY; dragTx0=tx; dragTy0=ty;
+  viewport.classList.add('dragging');
+});
+window.addEventListener('mousemove', e => {
+  if(!dragging) return;
+  const dx=e.clientX-dragX0, dy=e.clientY-dragY0;
+  dragMoved = Math.hypot(dx, dy);
+  tx=dragTx0+dx; ty=dragTy0+dy; clamp(); applyTransform();
+});
+window.addEventListener('mouseup', () => { dragging=false; viewport.classList.remove('dragging'); });
+
+// ── Overview click → zoom in ───────────────────────────────────────────────────
+viewport.addEventListener('click', e => {
+  if(mode === 'overview') snapToClose(e.clientX, e.clientY);
 });
 
-svgEl.setAttribute('width',1220); svgEl.setAttribute('height',820);
-connections.forEach(([a,b]) => {
-  const kA=komas.find(k=>k.id===a), kB=komas.find(k=>k.id===b); if(!kA||!kB) return;
-  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-  line.setAttribute('x1',kA.x+kA.w/2); line.setAttribute('y1',kA.y+kA.h/2);
-  line.setAttribute('x2',kB.x+kB.w/2); line.setAttribute('y2',kB.y+kB.h/2);
-  line.setAttribute('stroke','rgba(240,234,216,0.06)'); line.setAttribute('stroke-width','1');
-  svgEl.appendChild(line);
-});
+// ── Touch ──────────────────────────────────────────────────────────────────────
+let lastDist = 0, touchPan0 = null, touchMoved = 0;
 
-window.openDetail = function openDetail(k) {
-  document.getElementById('detail-num').textContent = '#' + k.id;
-  document.getElementById('detail-title').textContent = k.title;
-  const di = document.getElementById('detail-img');
-  if(true) { di.src=imgPath(k.id); di.style.display='block'; } else { di.style.display='none'; }
-  document.getElementById('d-type').innerHTML = '<span class="dtag primary">'+k.type+'</span>';
-  document.getElementById('d-terrain').innerHTML = k.terrain.split(' / ').map(t=>'<span class="dtag">'+t+'</span>').join('');
-  document.getElementById('d-scene').innerHTML = k.scene.split(' / ').map(t=>'<span class="dtag">'+t+'</span>').join('');
-  document.getElementById('d-related').innerHTML = k.related.map(id=>{
+function tdist(t) { return Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY); }
+function tmid(t)  { return { x:(t[0].clientX+t[1].clientX)/2, y:(t[0].clientY+t[1].clientY)/2 }; }
+
+viewport.addEventListener('touchstart', e => {
+  e.preventDefault();
+  touchMoved = 0;
+  if(e.touches.length === 2) { lastDist = tdist(e.touches); }
+  else if(e.touches.length === 1 && mode === 'close') {
+    touchPan0 = { x:e.touches[0].clientX, y:e.touches[0].clientY, tx, ty };
+  }
+}, {passive:false});
+
+viewport.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(e.touches.length === 2) {
+    const d = tdist(e.touches), m = tmid(e.touches);
+    const ns = Math.max(OVERVIEW_SCALE*0.9, Math.min(4.0, scale*(d/lastDist)));
+    zoomAt(m.x, m.y, ns); lastDist = d; touchMoved++;
+    if(mode==='overview' && scale>=SNAP_UP){ snapToClose(m.x,m.y); return; }
+    if(mode==='close' && scale<=SNAP_DOWN){ snapToOverview(); return; }
+    if(mode==='close') clamp();
+    applyTransform();
+  } else if(e.touches.length===1 && touchPan0 && mode==='close') {
+    const dx=e.touches[0].clientX-touchPan0.x, dy=e.touches[0].clientY-touchPan0.y;
+    touchMoved = Math.hypot(dx,dy);
+    tx=touchPan0.tx+dx; ty=touchPan0.ty+dy; clamp(); applyTransform();
+  }
+}, {passive:false});
+
+viewport.addEventListener('touchend', e => {
+  if(e.touches.length===0){
+    if(mode==='overview' && touchMoved<8){
+      const t=e.changedTouches[0]; snapToClose(t.clientX,t.clientY);
+    }
+    touchPan0=null;
+  }
+}, {passive:false});
+
+// ── Image path ──────────────────────────────────────────────────────────────────
+function imgPath(id){
+  const exts={"001":"png","002":"jpg","003":"png","004":"png","005":"png","006":"png","007":"png","008":"png","009":"jpg"};
+  return 'images/'+id+'.'+(exts[id]||'png');
+}
+
+// ── Detail modal ───────────────────────────────────────────────────────────────
+function openDetail(k){
+  document.getElementById('detail-num').textContent='#'+k.id;
+  document.getElementById('detail-title').textContent=k.title;
+  const di=document.getElementById('detail-img');
+  di.src=imgPath(k.id); di.style.display='block';
+  document.getElementById('d-type').innerHTML='<span class="dtag primary">'+k.type+'</span>';
+  document.getElementById('d-terrain').innerHTML=k.terrain.split(' / ').map(t=>'<span class="dtag">'+t+'</span>').join('');
+  document.getElementById('d-scene').innerHTML=k.scene.split(' / ').map(t=>'<span class="dtag">'+t+'</span>').join('');
+  document.getElementById('d-related').innerHTML=k.related.map(id=>{
     const r=komas.find(x=>x.id===id);
     return '<span class="dtag link" onclick="openDetail(komas.find(x=>x.id===\''+id+'\'))">#'+id+' '+(r?r.title:'')+'</span>';
   }).join('');
-  detail.classList.add('open');
+  document.getElementById('detail').classList.add('open');
   document.getElementById('modal-overlay').classList.add('open');
 }
-function closeDetail() {
-  detail.classList.remove('open');
+window.openDetail=openDetail;
+
+function closeDetail(){
+  document.getElementById('detail').classList.remove('open');
   document.getElementById('modal-overlay').classList.remove('open');
 }
 document.getElementById('modal-overlay').addEventListener('click', closeDetail);
 document.getElementById('detail-close').addEventListener('click', closeDetail);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
-  })
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+
+// ── Build DOM ──────────────────────────────────────────────────────────────────
+function buildKomas(data){
+  komas = data.komas;
+  const {balloonOffsets, balloonTexts, connections} = data;
+
+  komas.forEach(k=>{
+    const wrap=document.createElement('div');
+    wrap.className='koma-wrap';
+    wrap.style.left=k.x+'px'; wrap.style.top=k.y+'px'; wrap.style.width=k.w+'px';
+
+    // Balloon
+    const balloon=document.createElement('div'); balloon.className='balloon';
+    const bo=balloonOffsets[k.id]||[0,-50];
+    balloon.style.left=bo[0]+'px'; balloon.style.top=bo[1]+'px';
+    const bi=document.createElement('img'); bi.src='images/balloon.png'; balloon.appendChild(bi);
+    const bt=document.createElement('div'); bt.className='balloon-text';
+    bt.textContent=balloonTexts[k.id]||''; balloon.appendChild(bt);
+    wrap.appendChild(balloon);
+
+    // Koma
+    const koma=document.createElement('div'); koma.className='koma';
+    koma.style.width=k.w+'px'; koma.style.height=k.h+'px';
+    const img=document.createElement('img'); img.src=imgPath(k.id); img.alt=k.title; koma.appendChild(img);
+    const num=document.createElement('div'); num.className='koma-num'; num.textContent='#'+k.id; koma.appendChild(num);
+    wrap.appendChild(koma);
+
+    // Tag
+    const tag=document.createElement('div'); tag.className='koma-tag'; tag.textContent=k.type;
+    wrap.appendChild(tag);
+
+    // Click → detail (close mode only)
+    wrap.addEventListener('click', e=>{
+      if(mode!=='close' || dragMoved>8) return;
+      e.stopPropagation();
+      openDetail(k);
+    });
+    komaLayer.appendChild(wrap);
+  });
+
+  // Connection lines
+  connections.forEach(([a,b])=>{
+    const kA=komas.find(k=>k.id===a), kB=komas.find(k=>k.id===b);
+    if(!kA||!kB) return;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',kA.x+kA.w/2); line.setAttribute('y1',kA.y+kA.h/2);
+    line.setAttribute('x2',kB.x+kB.w/2); line.setAttribute('y2',kB.y+kB.h/2);
+    line.setAttribute('stroke','rgba(240,234,216,0.06)'); line.setAttribute('stroke-width','1');
+    connSvg.appendChild(line);
+  });
+}
+
+// ── Load & start ───────────────────────────────────────────────────────────────
+fetch('komas.json')
+  .then(r=>r.json())
+  .then(data=>{
+    buildKomas(data);
+    init();
+    window.addEventListener('resize', ()=>{
+      if(mode==='overview'){
+        calcScales(); scale=OVERVIEW_SCALE;
+        tx=(window.innerWidth-MAP_W*OVERVIEW_SCALE)/2;
+        ty=(window.innerHeight-MAP_H*OVERVIEW_SCALE)/2;
+        applyTransform();
+      }
+    });
+  });
 </script>
 </body>
 </html>
