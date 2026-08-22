@@ -27,10 +27,6 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); col
   width:4961px; height:7016px;
   transform-origin:0 0;
 }
-/* GPUレイヤー化はスマホの操作時のみ（PCだとハーフトーン地図にモアレが出るため限定） */
-@media (max-width:640px), (max-height:640px) {
-  #map-stage { will-change:transform; }
-}
 
 /* ── SVG outline ── */
 #map-svg {
