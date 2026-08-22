@@ -1,0 +1,11 @@
+# 開発用ファイル・スクラッチ類はデプロイに含めない
+_*
+node_modules/
+Prototype/
+Reference/
+Reference_image.jpg
+*.md
+*.mjs
+package.json
+package-lock.json
+images/夢想帖＿コマ画像加筆修正2607版/

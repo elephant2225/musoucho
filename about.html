@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>概要 ｜ 夢想帖</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Space+Mono&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+:root { --bg:#0a0a0a; --paper:#f0ead8; }
+html, body { width:100%; min-height:100%; background:var(--bg); color:var(--paper); font-family:'Shippori Mincho',serif; }
+body { overflow-x:hidden; }
+
+#nav {
+  position:fixed; top:24px; left:28px; z-index:20;
+  font-family:'Space Mono',monospace; font-size:8px;
+  letter-spacing:0.14em; color:rgba(240,234,216,0.32);
+  text-decoration:none; transition:color .2s;
+}
+#nav:hover { color:var(--paper); }
+
+main {
+  max-width:640px; margin:0 auto;
+  padding:150px 32px 220px;
+}
+
+#page-title {
+  font-size:13px; letter-spacing:0.5em; font-weight:600;
+  color:rgba(240,234,216,0.4);
+  margin-bottom:110px;
+}
+
+p.body-text {
+  font-size:15.5px; line-height:2.15; letter-spacing:0.04em;
+  color:rgba(240,234,216,0.82);
+  margin-bottom:2.4em;
+  text-align:justify;
+}
+
+h2.section-heading {
+  font-size:13px; letter-spacing:0.3em; font-weight:600;
+  color:rgba(240,234,216,0.38);
+  margin:3.4em 0 1.6em;
+}
+
+ol.steps {
+  counter-reset:step;
+  list-style:none;
+  margin-bottom:2.6em;
+}
+ol.steps li {
+  position:relative;
+  counter-increment:step;
+  font-size:14.5px; line-height:2.05; letter-spacing:0.03em;
+  color:rgba(240,234,216,0.75);
+  padding-left:2.6em;
+  margin-bottom:1.5em;
+}
+ol.steps li::before {
+  content: counter(step, cjk-ideographic) "．";
+  position:absolute; left:0; top:0;
+  font-family:'Shippori Mincho',serif;
+  color:rgba(240,234,216,0.32);
+}
+
+.closing {
+  margin-top:4em;
+  font-size:14px; letter-spacing:0.15em;
+  color:rgba(240,234,216,0.45);
+  text-align:center;
+}
+
+/* ── ぼやっと現れる演出 ── */
+.reveal {
+  opacity:0;
+  filter:blur(9px);
+  transform:translateY(14px);
+  transition:opacity 1.5s cubic-bezier(0.16,1,0.3,1),
+             filter 1.5s cubic-bezier(0.16,1,0.3,1),
+             transform 1.5s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.in-view {
+  opacity:1;
+  filter:blur(0);
+  transform:translateY(0);
+}
+</style>
+</head>
+<body>
+
+<a id="nav" href="index.html">← 地図へ戻る</a>
+
+<main>
+  <div id="page-title" class="reveal">概要</div>
+
+  <p class="body-text reveal">夢想帖は、作家が夢想した世界の断片を「コマ」として描き貯め、それらを物語／設定によってゆるく接続するマンガ表現研究プロジェクトである。</p>
+
+  <p class="body-text reveal">本来、マンガにおける「コマ」はページという空間の中で連なり、線形的な時間を表現する。このコマ同士の連続によって、作者がネームやプロットで設計した物語が読者に伝わる。このとき漫画家は、視線誘導でコマとコマを結び付けたり、一コマが有する時間を短くするなど様々な工夫により、細かく強い連なりを作ることで物語を強固に表現している。しかし、この強いな連なりを軸としたフォーマットは、読者の１コマに対する視線の滞在時間を短くし、漫画家に描きたくないコマを描かせることを強要する。これらのようにハイコストで描かれているにもかかわらず、すさまじいスピードで消費されていく現在のマンガコンテンツ。この消費形態は、デジタル化や複製可能な印刷技術によって加速されてきた。そしてその速度に応えるために、強い連なりによる物語伝達というフォーマットがさらに必要とされ、この課題を助長してきたと考える。</p>
+
+  <p class="body-text reveal">だからこそ私は、本プロジェクトでコマ同士をゆるく接続することを試みた。そのための具体的な表現方法として、二つの手法を用いている。一つは、事前に設計されたプロットやネームによらず、日々一コマずつ描き、AIとの対話を通じて分類することで生まれる連想によってコマを繋ぐこと。もう一つは、その連想から生じた関係性を、従来のようなページ上ではなく地図上の配置として可視化することである。この二つの手法によって、コマは前後だけでなく周囲全体へと広くゆるやかに連なり、読者の視線をひとつのコマにより長く留まらせることを目指す。</p>
+
+  <h2 class="section-heading reveal">具体的な手順</h2>
+
+  <p class="body-text reveal">その具体的な手順について以下に紹介する。</p>
+
+  <ol class="steps reveal">
+    <li>一日に一コマだけ描く。一日に二コマ以上描いてはいけない。毎日の継続は求めないが、前回のコマからの連想が働く程度には間隔を空けすぎないことが望ましい。</li>
+    <li>テキスト生成AIとの会話を通じて、描いたコマを分類する。分類の軸は「種別」と「位置」の二つである。「種別」は、コマが属する国や文明、あるいはどの勢力にも属さない中立の土地のいずれかを示す。「位置」は、渓谷・河川・荒野などコマから読み取れる地形情報によって、種別を補足する。また、ある種別に属しながらも別の種別と関係が深いコマには、その旨を位置情報として付与する。</li>
+    <li>コマの数が増えるにつれ、種別と位置の定義を随時更新し、地図を更新する。</li>
+    <li>分類によって生じた種別と位置の属性を、地図上の座標パラメーターに変換する。</li>
+    <li>座標に従い、地図上にコマを配置する。</li>
+    <li>地図とコマを、Webまたは冊子として出力する。</li>
+  </ol>
+
+  <p class="body-text reveal">このような手順を踏むことで、コマが頁上でなく地図上で連関し合うことを目指す。地図は広く多角的な空間を示し、その上でコマは、従来の漫画のように前後だけでなく、周囲全体へと連なる。また、一日一コマの制限を設けたことで、地図上に広がるコマはプロットやネームのような事前に設計された時間軸に乗らない。強固なつながりが存在しないために、広く多角的にゆるく連なることができるのである。</p>
+
+  <p class="body-text reveal">前章で述べたように、この手法はコマ同士のゆるい接続を、連想と地図上の配置という二つの手法によって実現するものである。なお、本冊子では出力の一形態として、地図上に配置したコマを従来のマンガと同様にページ上へと再配置する試みも行っている。地図空間とページ上の空間、もしくはWebサイトとB5冊子、それぞれの媒体においてコマの結びつき方は異なっている。地図では周囲全体へとゆるやかに連なり、ページでは恣意的かつ線形的に連なる。これらの媒体を往復して鑑賞することで、どちらか一方では生じえなかった物語や世界の設定が想起されることを期待している。</p>
+
+  <p class="body-text reveal">私は上記の手順に従い、実際に二十九個のコマを分類し、座標を定めた。</p>
+
+  <div class="closing reveal">夢想帖</div>
+</main>
+
+<script>
+const els = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in-view');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+els.forEach(el => io.observe(el));
+</script>
+</body>
+</html>

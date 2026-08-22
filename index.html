@@ -24,23 +24,37 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); col
 /* ── Map stage (transform target) ── */
 #map-stage {
   position:absolute;
-  width:3000px; height:2000px;
+  width:4961px; height:7016px;
   transform-origin:0 0;
 }
 
 /* ── SVG outline ── */
 #map-svg {
   position:absolute;
-  left:200px; top:11px;
-  width:2600px; height:1977px;
+  left:0; top:0;
+  width:4961px; height:7016px;
   pointer-events:none;
   z-index:0;
 }
 
+/* ── Grid overlay ── */
+#grid-overlay {
+  position:absolute; left:0; top:0;
+  width:4961px; height:7016px;
+  pointer-events:none; z-index:2;
+  background-image:
+    linear-gradient(to right, rgba(240,234,216,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240,234,216,0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  opacity:0;
+  transition:opacity .2s;
+}
+.mode-close #grid-overlay { opacity:1; }
+
 /* ── Connection lines ── */
 svg#connections {
   position:absolute; left:0; top:0;
-  width:3000px; height:2000px;
+  width:4961px; height:7016px;
   pointer-events:none; z-index:1;
 }
 
@@ -70,27 +84,57 @@ svg#connections {
 /* ── Balloon ── */
 .balloon {
   position:absolute; z-index:30; pointer-events:none;
-  opacity:0; transform:scale(0.78); transform-origin:top left;
+  opacity:0; transform:scale(0.82); transform-origin:center;
   transition:opacity .2s, transform .2s;
-  width:28px;
 }
 .mode-close .koma-wrap:hover .balloon { opacity:1; transform:scale(1); }
-.balloon img { width:100%; display:block; }
+.balloon img { width:100%; height:100%; display:block; }
 .balloon-text {
-  position:absolute; top:5px; left:0;
+  position:absolute; top:8%; left:0;
   width:100%; height:100%;
   display:flex; align-items:center; justify-content:center;
   writing-mode:vertical-rl;
-  font-size:6px; letter-spacing:0.08em;
+  font-size:19px; letter-spacing:0.08em;
   color:#1a1a1a; font-family:'Shippori Mincho',serif; line-height:1;
 }
 
 /* ── Fixed UI ── */
-#site-title {
-  position:fixed; top:28px; left:32px; z-index:200;
-  writing-mode:vertical-rl; letter-spacing:0.25em;
-  font-size:12px; color:rgba(240,234,216,0.28); font-weight:600;
-  pointer-events:none;
+#logo-area {
+  position:fixed; top:22px; left:28px; z-index:200;
+}
+#site-logo { cursor:pointer; width:fit-content; }
+#site-logo img {
+  height:120px; width:auto; display:block;
+  margin:4px 6px 4px 2px;
+  opacity:0.88; transition:opacity .2s;
+}
+#logo-area:hover #site-logo img, #logo-area.open #site-logo img { opacity:1; }
+
+.speech-bubble {
+  position:absolute; z-index:5; display:block;
+  opacity:0; transform:scale(0.85) translateX(-8px); transform-origin:8% 55%;
+  transition:opacity .3s cubic-bezier(0.16,1,0.3,1), transform .3s cubic-bezier(0.16,1,0.3,1);
+  pointer-events:none; text-decoration:none;
+}
+#logo-area.open .speech-bubble { opacity:1; transform:scale(1) translateX(0); pointer-events:auto; }
+.speech-bubble img { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; }
+.speech-bubble span {
+  position:relative; z-index:1;
+  display:flex; align-items:center; justify-content:center; height:100%;
+  font-family:'Shippori Mincho',serif; font-size:14px; color:#1a1a1a;
+  letter-spacing:0.04em; white-space:nowrap;
+  transition:color .2s;
+}
+.speech-bubble:hover span { color:#000; }
+#bubble-logo  { left:46px; top:48px;  width:145px; height:46.8px; }
+#bubble-logo span  { padding:0 8px 0 18px; }
+#bubble-about { left:46px; top:100px; width:120px; height:62.3px; }
+#bubble-about span { padding:0 8px 0 24px; }
+@media (max-width:640px), (max-height:640px) {
+  #logo-area { transform:scale(0.72); transform-origin:top left; }
+  /* スマホでは下寄せではなく、ロゴの高さに対して中央寄りに配置 */
+  #bubble-logo  { top:3px; }
+  #bubble-about { top:55px; }
 }
 #hint {
   position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
@@ -134,6 +178,7 @@ svg#connections {
 .dtag.primary { border-color:rgba(240,234,216,0.35); color:var(--paper); }
 .dtag.link   { cursor:pointer; }
 .dtag.link:hover { background:rgba(240,234,216,0.07); color:var(--paper); }
+#d-scene     { font-size:12.5px; line-height:1.9; color:rgba(240,234,216,0.75); letter-spacing:0.03em; }
 
 /* ── Back button (close mode only) ── */
 #back-btn {
@@ -150,13 +195,26 @@ svg#connections {
 
 <div id="viewport" class="mode-overview">
   <div id="map-stage">
-    <img id="map-svg" src="map_outline.svg" alt="">
+    <img id="map-svg" src="musoucho_map.png" alt="">
+    <div id="grid-overlay"></div>
     <svg id="connections"></svg>
     <div id="koma-layer"></div>
   </div>
 </div>
 
-<div id="site-title">夢想帖</div>
+<div id="logo-area">
+  <div id="site-logo">
+    <img id="logo-img" src="logo.svg" alt="夢想帖">
+  </div>
+  <a id="bubble-logo" class="speech-bubble" href="https://musoucho-logo.vercel.app/" target="_blank" rel="noopener">
+    <img src="bubble-about.svg" alt="">
+    <span>ロゴの作成</span>
+  </a>
+  <a id="bubble-about" class="speech-bubble" href="about.html">
+    <img src="bubble-logo.svg" alt="">
+    <span>概要</span>
+  </a>
+</div>
 <div id="hint">スクロールまたはピンチで拡大</div>
 <button id="back-btn">← 全体像</button>
 
@@ -168,14 +226,14 @@ svg#connections {
   <img id="detail-img" src="" alt="">
   <div class="d-section"><div class="d-label">種別</div><div id="d-type"></div></div>
   <div class="d-section"><div class="d-label">地形</div><div id="d-terrain"></div></div>
+  <div class="d-section" id="d-cross-section" style="display:none;"><div class="d-label">越境傾向</div><div id="d-cross"></div></div>
   <div class="d-section"><div class="d-label">シーン</div><div id="d-scene"></div></div>
   <div class="d-section"><div class="d-label">関連</div><div id="d-related"></div></div>
 </div>
 
 <script>
-const MAP_W = 3000, MAP_H = 2000;
-const CLOSE_SCALE = 1.8;
-let OVERVIEW_SCALE, SNAP_UP, SNAP_DOWN;
+const MAP_W = 4961, MAP_H = 7016;
+let OVERVIEW_SCALE, CLOSE_SCALE, SNAP_UP, SNAP_DOWN, MAX_SCALE;
 
 let scale, tx, ty, mode = 'overview';
 let dragging = false, dragMoved = 0;
@@ -210,7 +268,7 @@ function clamp() {
 
 // ── Animation ──────────────────────────────────────────────────────────────────
 function animTo(ttx, tty, ts, done) {
-  const s0=scale, x0=tx, y0=ty, t0=performance.now(), dur=400;
+  const s0=scale, x0=tx, y0=ty, t0=performance.now(), dur=600;
   if(animReq) cancelAnimationFrame(animReq);
   function step(now) {
     const p = Math.min((now-t0)/dur, 1);
@@ -225,9 +283,11 @@ function animTo(ttx, tty, ts, done) {
 
 // ── Scale constants ────────────────────────────────────────────────────────────
 function calcScales() {
-  OVERVIEW_SCALE = Math.min(window.innerWidth/MAP_W, window.innerHeight/MAP_H) * 0.95;
-  SNAP_UP   = OVERVIEW_SCALE * 2.2;      // overview → close
-  SNAP_DOWN = CLOSE_SCALE * 0.75;        // close → overview (1.8×0.75=1.35)
+  OVERVIEW_SCALE = Math.min(window.innerWidth/MAP_W, window.innerHeight/MAP_H) * 1.16;
+  CLOSE_SCALE = OVERVIEW_SCALE * 3.2;    // 画面サイズに関わらず、ゆるやかで一定な拡大率にする
+  SNAP_UP   = OVERVIEW_SCALE * 1.8;      // overview → close（緩やかにスナップ）
+  SNAP_DOWN = CLOSE_SCALE * 0.7;         // close → overview
+  MAX_SCALE = CLOSE_SCALE * 1.5;         // 手動ズームの上限（拡大しすぎを防ぐ）
 }
 
 // ── Mode transitions ───────────────────────────────────────────────────────────
@@ -273,8 +333,8 @@ function init() {
 // ── Wheel ──────────────────────────────────────────────────────────────────────
 viewport.addEventListener('wheel', e => {
   e.preventDefault();
-  const factor = e.deltaY < 0 ? 1.1 : 0.91;
-  const ns = Math.max(OVERVIEW_SCALE * 0.9, Math.min(4.0, scale * factor));
+  const factor = e.deltaY < 0 ? 1.06 : 0.94;
+  const ns = Math.max(OVERVIEW_SCALE * 0.9, Math.min(MAX_SCALE, scale * factor));
   zoomAt(e.clientX, e.clientY, ns);
 
   if(mode === 'overview' && scale >= SNAP_UP) {
@@ -327,7 +387,7 @@ viewport.addEventListener('touchmove', e => {
   e.preventDefault();
   if(e.touches.length === 2) {
     const d = tdist(e.touches), m = tmid(e.touches);
-    const ns = Math.max(OVERVIEW_SCALE*0.9, Math.min(4.0, scale*(d/lastDist)));
+    const ns = Math.max(OVERVIEW_SCALE*0.9, Math.min(MAX_SCALE, scale*(d/lastDist)));
     zoomAt(m.x, m.y, ns); lastDist = d; touchMoved++;
     if(mode==='overview' && scale>=SNAP_UP){ snapToClose(m.x,m.y); return; }
     if(mode==='close' && scale<=SNAP_DOWN){ snapToOverview(); return; }
@@ -364,8 +424,7 @@ viewport.addEventListener('touchend', e => {
 
 // ── Image path ──────────────────────────────────────────────────────────────────
 function imgPath(id){
-  const exts={"001":"png","002":"jpg","003":"png","004":"png","005":"png","006":"png","007":"png","008":"png","009":"jpg","010":"png","011":"png","012":"png","013":"png","014":"png","015":"png","016":"png","017":"png","018":"png","019":"png","020":"png","021":"png"};
-  return 'images/'+id+'.'+(exts[id]||'png');
+  return 'images/'+id+'.png';
 }
 
 // ── Detail modal ───────────────────────────────────────────────────────────────
@@ -374,9 +433,13 @@ function openDetail(k){
   document.getElementById('detail-title').textContent=k.title;
   const di=document.getElementById('detail-img');
   di.src=imgPath(k.id); di.style.display='block';
-  document.getElementById('d-type').innerHTML='<span class="dtag primary">'+k.type+'</span>';
-  document.getElementById('d-terrain').innerHTML=k.terrain.split(' / ').map(t=>'<span class="dtag">'+t+'</span>').join('');
-  document.getElementById('d-scene').innerHTML=k.scene.split(' / ').map(t=>'<span class="dtag">'+t+'</span>').join('');
+  document.getElementById('d-type').innerHTML='<span class="dtag primary">'+k.種別+'</span>';
+  const chikei=(k.サブターム&&k.サブターム.地形)?[k.サブターム.地形]:[];
+  document.getElementById('d-terrain').innerHTML=chikei.length?chikei.map(t=>'<span class="dtag">'+t+'</span>').join(''):'<span class="dtag">ー</span>';
+  const cross=k.サブターム&&k.サブターム.越境傾向;
+  document.getElementById('d-cross-section').style.display=cross?'block':'none';
+  if(cross) document.getElementById('d-cross').innerHTML='<span class="dtag">'+cross+'</span>';
+  document.getElementById('d-scene').textContent=k.scene;
   document.getElementById('d-related').innerHTML=k.related.map(id=>{
     const r=komas.find(x=>x.id===id);
     return '<span class="dtag link" onclick="openDetail(komas.find(x=>x.id===\''+id+'\'))">#'+id+' '+(r?r.title:'')+'</span>';
@@ -393,6 +456,15 @@ function closeDetail(){
 document.getElementById('modal-overlay').addEventListener('click', closeDetail);
 document.getElementById('detail-close').addEventListener('click', closeDetail);
 document.getElementById('back-btn').addEventListener('click', snapToOverview);
+
+// ── Logo click → 吹き出し（ロゴの作成／概要） ─────────────────────────────
+const logoArea = document.getElementById('logo-area');
+document.getElementById('site-logo').addEventListener('click', e => {
+  e.stopPropagation();
+  logoArea.classList.toggle('open');
+});
+document.querySelectorAll('.speech-bubble').forEach(b => b.addEventListener('click', e => e.stopPropagation()));
+document.addEventListener('click', () => logoArea.classList.remove('open'));
 document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){
     if(document.getElementById('detail').classList.contains('open')) closeDetail();
@@ -401,20 +473,54 @@ document.addEventListener('keydown', e=>{
 });
 
 // ── Build DOM ──────────────────────────────────────────────────────────────────
+const BALLOON_ASPECT = 69/142; // width / height
+function idHash(k, idx){
+  let h = idx;
+  for (let i=0;i<k.id.length;i++) h += k.id.charCodeAt(i) * (i+3);
+  return h;
+}
+// コマの内側、四隅のいずれかに収まるサイズ・位置を計算（顔などを隠しすぎないよう控えめな比率に）
+// 額縁の外まで絵がはみ出しているコマは、四隅だと余白に balloon が浮いてしまうため個別に上書き
+const BALLOON_OVERRIDE = {
+  '009': { corner:'br', inset:0.22 },
+  '014': { corner:'br', inset:0.18 },
+};
+function balloonBox(k, idx){
+  let bh = Math.min(230, Math.max(90, k.h*0.48));
+  let bw = bh * BALLOON_ASPECT;
+  if (bw > k.w*0.6) { bw = k.w*0.6; bh = bw / BALLOON_ASPECT; }
+  const patterns = ['tl','tr','bl','br'];
+  const override = BALLOON_OVERRIDE[k.id];
+  const p = override ? override.corner : patterns[idHash(k, idx) % patterns.length];
+  const insetRatio = override ? override.inset : 0.06;
+  const mx = Math.max(6, k.w*insetRatio), my = Math.max(6, k.h*insetRatio);
+  let x, y;
+  if (p==='tl') { x=mx; y=my; }
+  else if (p==='tr') { x=k.w-bw-mx; y=my; }
+  else if (p==='bl') { x=mx; y=k.h-bh-my; }
+  else { x=k.w-bw-mx; y=k.h-bh-my; }
+  return { x, y, w:bw, h:bh };
+}
+
 function buildKomas(data){
   komas = data.komas;
-  const {balloonOffsets, balloonTexts, connections} = data;
+  const {balloonTexts, connections} = data;
 
-  komas.forEach(k=>{
+  // 隣接コマが重なる箇所で、どちらが手前（ホバー/クリック優先）になるかの個別調整
+  const STACK_PRIORITY = { '016': 15 }; // 鱗果実の樹 を 黒珀の狩り(014) より手前に
+
+  komas.forEach((k, idx)=>{
     const wrap=document.createElement('div');
     wrap.className='koma-wrap';
     wrap.style.left=k.x+'px'; wrap.style.top=k.y+'px'; wrap.style.width=k.w+'px';
+    if (STACK_PRIORITY[k.id]) wrap.style.zIndex = STACK_PRIORITY[k.id];
 
     // Balloon
     const balloon=document.createElement('div'); balloon.className='balloon';
-    const bo=balloonOffsets[k.id]||[0,-50];
-    balloon.style.left=bo[0]+'px'; balloon.style.top=bo[1]+'px';
-    const bi=document.createElement('img'); bi.src='images/balloon.png'; balloon.appendChild(bi);
+    const bb=balloonBox(k, idx);
+    balloon.style.left=bb.x+'px'; balloon.style.top=bb.y+'px';
+    balloon.style.width=bb.w+'px'; balloon.style.height=bb.h+'px';
+    const bi=document.createElement('img'); bi.src='images/hover_ellipse.svg'; balloon.appendChild(bi);
     const bt=document.createElement('div'); bt.className='balloon-text';
     bt.textContent=balloonTexts[k.id]||''; balloon.appendChild(bt);
     wrap.appendChild(balloon);
@@ -422,7 +528,7 @@ function buildKomas(data){
     // Koma
     const koma=document.createElement('div'); koma.className='koma';
     koma.style.width=k.w+'px'; koma.style.height=k.h+'px';
-    const img=document.createElement('img'); img.src=imgPath(k.id); img.alt=k.title; koma.appendChild(img);
+    const img=document.createElement('img'); img.loading='lazy'; img.decoding='async'; img.src=imgPath(k.id); img.alt=k.title; koma.appendChild(img);
     const num=document.createElement('div'); num.className='koma-num'; num.textContent='#'+k.id; koma.appendChild(num);
     wrap.appendChild(koma);
 
